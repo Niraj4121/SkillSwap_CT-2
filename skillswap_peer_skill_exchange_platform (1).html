@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Peer Skill Exchange & Time-Credit Platform | ID: 2601040085</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for optional ZIP archive download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ecfdf5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #10b981, #6366f1);
+      border-radius: 9999px;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+    .enrollment-badge-glow {
+      animation: pulseGlow 2.6s infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    /* Scroll-Reveal Showcase Animation for One-by-One Skill Cards */
+    .skill-reveal {
+      opacity: 0;
+      transform: translateY(36px) scale(0.975);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .skill-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Smooth Page / Tab Transition Animation */
+    @keyframes pageFadeSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .page-transition-enter {
+      animation: pageFadeSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Universal Scroll-Reveal Effect for All Pages */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-[#f0fdf4] via-[#f5f3ff] to-[#ecfeff] text-slate-900 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Reading / Scroll Progress Indicator -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-transparent pointer-events-none">
+    <div id="scroll-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 via-indigo-500 to-amber-500 transition-all duration-150"></div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2.5 max-w-md w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-emerald-200/80 dark:border-slate-800 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        
+        <!-- Brand + Enrollment ID Pill -->
+        <div class="flex items-center gap-3 flex-wrap">
+          <button onclick="switchTab('marketplace')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 dark:from-emerald-400 dark:to-indigo-400 bg-clip-text text-transparent">SkillSwap</span>
+              <span class="hidden sm:block text-[11px] font-semibold text-slate-500 dark:text-slate-400 -mt-1">Peer Skill Studio</span>
+            </div>
+          </button>
+
+          <!-- Prominent Enrollment ID Badge in Sticky Header -->
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-100 to-indigo-100 dark:from-emerald-950 dark:to-indigo-950 border border-emerald-300 dark:border-indigo-700 text-slate-900 dark:text-emerald-200 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">Enrollment ID:</span>
+            <span class="font-mono text-xs sm:text-sm font-extrabold tracking-tight text-indigo-900 dark:text-white">2601040085</span>
+          </div>
+        </div>
+
+        <!-- Right Controls: Member Switcher, Live Balance, Dark Mode, Reset -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <!-- Active Member Selector -->
+          <div class="flex items-center gap-2 bg-gradient-to-r from-emerald-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-indigo-200/80 dark:border-slate-600 shadow-xs">
+            <label for="member-select" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hidden md:inline">Member:</label>
+            <select id="member-select" onchange="handleMemberChange(this.value)" style="color-scheme: light dark;" class="bg-transparent dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer pr-1 rounded-lg">
+            </select>
+            <button onclick="switchTab('wallet')" title="Open Credit Wallet" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-mono text-xs font-bold shadow-xs transition-all">
+              <span id="header-balance">10</span> cr
+            </button>
+          </div>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2.5 rounded-xl bg-amber-50 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-slate-700 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-slate-700 transition-colors">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <!-- Reset Demo Data Button -->
+          <button onclick="openResetModal()" title="Reset Demo Data to Initial State" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Reset Demo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary 4-Module Navigation Bar -->
+      <nav aria-label="Primary Modules" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1">
+        <button onclick="switchTab('marketplace')" data-tab="marketplace" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm whitespace-nowrap transition-all">
+          ✨ Skill Showcase
+        </button>
+        <button onclick="switchTab('wallet')" data-tab="wallet" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-900 dark:text-slate-300 hover:bg-emerald-100/70 dark:hover:bg-slate-800 whitespace-nowrap transition-all">
+          💳 Credit Wallet
+        </button>
+        <button onclick="switchTab('sessions')" data-tab="sessions" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-900 dark:text-slate-300 hover:bg-emerald-100/70 dark:hover:bg-slate-800 whitespace-nowrap transition-all inline-flex items-center gap-1.5">
+          <span>📅 My Sessions</span>
+          <span id="badge-my-sessions" class="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-slate-800 text-emerald-900 dark:text-emerald-300">0</span>
+        </button>
+        <button onclick="switchTab('mentor')" data-tab="mentor" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-emerald-900 dark:text-slate-300 hover:bg-emerald-100/70 dark:hover:bg-slate-800 whitespace-nowrap transition-all inline-flex items-center gap-1.5">
+          <span>🎓 Mentor Desk</span>
+          <span id="badge-mentor-desk" class="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-slate-800 text-amber-900 dark:text-amber-300">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE A: SKILL SHOWCASE MARKETPLACE & MOTIVATIONAL SPOTLIGHT         -->
+    <!-- ===================================================================== -->
+    <section id="view-marketplace" class="module-view space-y-8">
+
+      <!-- Vibrant Landing Hero Banner with Enrollment ID & Live Telemetry -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-800 to-indigo-900 text-white p-6 sm:p-9 shadow-xl border border-emerald-400/20">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-xs border border-white/25 enrollment-badge-glow">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-200">Verified Student Roll / Enrollment ID:</span>
+              <span class="font-mono text-sm sm:text-base font-extrabold text-amber-300">2601040085</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Teach What You Know. Learn What You Need. <span class="text-emerald-300">Zero Cash Needed.</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+              Swap 1-on-1 live mentoring sessions with fellow students using honest time credits. Every skill is valued under ₹1,00,000 and unlocked through peer learning.
+            </p>
+          </div>
+
+          <!-- Live Telemetry Metrics Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div class="rounded-2xl bg-white/12 backdrop-blur-xs border border-white/20 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">Your Credits</div>
+              <div class="font-mono text-2xl font-extrabold mt-0.5"><span id="hero-balance">10</span> <span class="text-xs font-normal">cr</span></div>
+            </div>
+            <div class="rounded-2xl bg-white/12 backdrop-blur-xs border border-white/20 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">Active Bookings</div>
+              <div class="font-mono text-2xl font-extrabold mt-0.5"><span id="hero-active-bookings">0</span><span class="text-xs font-normal text-indigo-200">/3</span></div>
+            </div>
+            <div class="rounded-2xl bg-white/12 backdrop-blur-xs border border-white/20 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Skill Offers</div>
+              <div class="font-mono text-2xl font-extrabold mt-0.5" id="hero-total-offers">14</div>
+            </div>
+            <div class="rounded-2xl bg-white/12 backdrop-blur-xs border border-white/20 p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-teal-200">Open Slots</div>
+              <div class="font-mono text-2xl font-extrabold mt-0.5" id="hero-open-slots">25</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOTIVATING SKILL-LEARNING FACTS & IMPACT SPOTLIGHT (AT THE START) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 text-xs font-extrabold uppercase tracking-wider">Why Invest in Skills Today?</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">4 Proven Facts That Turn Learners Into Leaders</h2>
+          </div>
+          <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Scroll down to inspect each skill one by one ↓</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Fact 1: Indigo / Violet -->
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-indigo-50 to-violet-100/80 dark:from-indigo-950/70 dark:to-violet-950/50 border border-indigo-200 dark:border-indigo-800/80 shadow-xs hover:-translate-y-1 transition-transform">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-display font-extrabold text-lg flex items-center justify-center shadow-sm mb-3">90%</div>
+            <h3 class="font-display font-bold text-base text-indigo-950 dark:text-indigo-200">Active Retention Rate</h3>
+            <p class="text-xs text-indigo-900/80 dark:text-slate-300 mt-1.5 leading-relaxed">
+              Interactive 1-on-1 peer practice boosts skill retention up to <strong>90%</strong>—compared to just 10% from passive video lectures.
+            </p>
+          </div>
+
+          <!-- Fact 2: Amber / Coral -->
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-amber-50 to-orange-100/80 dark:from-amber-950/70 dark:to-orange-950/50 border border-amber-200 dark:border-amber-800/80 shadow-xs hover:-translate-y-1 transition-transform">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-display font-extrabold text-lg flex items-center justify-center shadow-sm mb-3">5×</div>
+            <h3 class="font-display font-bold text-base text-amber-950 dark:text-amber-200">Faster Career Momentum</h3>
+            <p class="text-xs text-amber-950/80 dark:text-slate-300 mt-1.5 leading-relaxed">
+              Students who master just <strong>2 cross-functional skills</strong> (like Code + UI Design) land internships 5× faster than single-track peers.
+            </p>
+          </div>
+
+          <!-- Fact 3: Emerald / Teal -->
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-emerald-50 to-teal-100/80 dark:from-emerald-950/70 dark:to-teal-950/50 border border-emerald-200 dark:border-emerald-800/80 shadow-xs hover:-translate-y-1 transition-transform">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm mb-3">₹0</div>
+            <h3 class="font-display font-bold text-base text-emerald-950 dark:text-emerald-200">Out-of-Pocket Expense</h3>
+            <p class="text-xs text-emerald-950/80 dark:text-slate-300 mt-1.5 leading-relaxed">
+              Courses valued up to <strong>₹92,000</strong> are unlocked purely through peer time credits—teach 1 hour to learn 1 hour free.
+            </p>
+          </div>
+
+          <!-- Fact 4: Rose / Sky -->
+          <div class="rounded-2xl p-5 bg-gradient-to-br from-rose-50 to-pink-100/80 dark:from-rose-950/70 dark:to-pink-950/50 border border-rose-200 dark:border-rose-800/80 shadow-xs hover:-translate-y-1 transition-transform">
+            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm mb-3">60m</div>
+            <h3 class="font-display font-bold text-base text-rose-950 dark:text-rose-200">Zero-Fluff Live Mentoring</h3>
+            <p class="text-xs text-rose-950/80 dark:text-slate-300 mt-1.5 leading-relaxed">
+              One focused 60-minute live session with a mentor who recently solved the problem saves <strong>20+ hours</strong> of guesswork.
+            </p>
+          </div>
+        </div>
+
+        <!-- Additional Motivational Quotes & Deep Learning Facts Strip on Front Page -->
+        <div class="scroll-reveal grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="rounded-2xl p-4 bg-white/90 dark:bg-slate-900/90 border border-emerald-200 dark:border-slate-800 shadow-xs flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-base shrink-0">💡</span>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">The Protégé Effect</div>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
+                Students who <strong>teach a skill to peers</strong> score up to <strong>28% higher</strong> in mastery tests because explaining builds deep clarity.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-white/90 dark:bg-slate-900/90 border border-indigo-200 dark:border-slate-800 shadow-xs flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-base shrink-0">🚀</span>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">1% Daily Compounding</div>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
+                Improving just <strong>1% every day</strong> through micro-sessions makes you <strong>37× stronger</strong> in a skill within a single year.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-4 bg-white/90 dark:bg-slate-900/90 border border-amber-200 dark:border-slate-800 shadow-xs flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-base shrink-0">🔥</span>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">Quote to Remember</div>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-1 italic leading-relaxed">
+                “An investment in knowledge and real skills always pays the highest interest—start your first swap today.”
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Focused Single-Item Spotlight + Top Mentors Leaderboard -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Single Best Match Spotlight (1 Skill Card Focus, NOT 2 columns) -->
+        <div class="lg:col-span-7 bg-white/95 dark:bg-slate-900 rounded-3xl border border-indigo-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Top Personal Pick</span>
+              <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">#1 Recommended Skill for <span id="rec-member-name">You</span></h2>
+            </div>
+            <span id="rec-reason-badge" class="text-xs px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 font-bold">Top Rated Pick</span>
+          </div>
+          <div id="recommended-list" class="w-full"></div>
+        </div>
+
+        <!-- Top Mentors Leaderboard -->
+        <div class="lg:col-span-5 bg-white/95 dark:bg-slate-900 rounded-3xl border border-amber-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mentor Hall of Fame</span>
+              <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Top Campus Mentors</h2>
+            </div>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Sessions taught</span>
+          </div>
+          <div id="leaderboard-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Search, Filters & Sorting Control Bar -->
+      <div id="skills-one-by-one-feed" class="scroll-mt-24 bg-white/95 dark:bg-slate-900 rounded-3xl border border-emerald-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row gap-3">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-indigo-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="search-input" oninput="renderMarketplace()" placeholder="Search by skill title or mentor name..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- Category Filter -->
+          <select id="filter-category" onchange="renderMarketplace()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50/80 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm font-semibold text-emerald-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">All Categories</option>
+            <option value="Programming">Programming</option>
+            <option value="Design">Design</option>
+            <option value="Music">Music</option>
+            <option value="Languages">Languages</option>
+            <option value="Academics">Academics</option>
+            <option value="Data & AI">Data & AI</option>
+          </select>
+
+          <!-- Level Filter -->
+          <select id="filter-level" onchange="renderMarketplace()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50/80 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 text-sm font-semibold text-indigo-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Levels</option>
+            <option value="Beginner">Beginner (₹4.9k–₹11.5k)</option>
+            <option value="Intermediate">Intermediate (₹28k–₹42k)</option>
+            <option value="Advanced">Advanced (₹68k–₹92k)</option>
+          </select>
+
+          <!-- Sort Dropdown -->
+          <select id="sort-offers" onchange="renderMarketplace()" class="px-3.5 py-2.5 rounded-xl bg-amber-50/80 dark:bg-slate-800 border border-amber-200 dark:border-slate-700 text-sm font-semibold text-amber-950 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="rating-desc">Sort: Highest Rating</option>
+            <option value="cost-asc">Sort: Credits (Low → High)</option>
+            <option value="cost-desc">Sort: Credits (High → Low)</option>
+            <option value="inr-asc">Sort: Value ₹ (Low → High)</option>
+            <option value="inr-desc">Sort: Value ₹ (High → Low)</option>
+            <option value="slots-desc">Sort: Most Open Slots</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+          <span id="marketplace-count-label" class="font-semibold">Showing 14 skill offers one by one</span>
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline font-medium text-indigo-700 dark:text-indigo-300">Single-Column Spotlight Feed • Scroll to reveal each skill</span>
+            <button onclick="clearMarketplaceFilters()" class="text-rose-600 dark:text-rose-400 font-bold hover:underline">Reset filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONE-BY-ONE SINGLE-COLUMN SKILL SHOWCASE FEED -->
+      <div id="marketplace-grid" class="max-w-4xl mx-auto flex flex-col gap-8"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE B: CREDIT WALLET & RECONCILED LEDGER                           -->
+    <!-- ===================================================================== -->
+    <section id="view-wallet" class="module-view hidden space-y-6">
+      <div class="scroll-reveal flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Credit Wallet & Ledger</h1>
+          <p class="text-sm text-emerald-800/80 dark:text-slate-400 mt-1">Every credit spent, refunded, or earned is accounted for and reconciled.</p>
+        </div>
+        <button onclick="exportLedgerCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition-colors self-start">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export Ledger CSV
+        </button>
+      </div>
+
+      <!-- Wallet Summary Cards -->
+      <div class="scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-md">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Current Balance</div>
+          <div class="font-mono text-3xl font-extrabold mt-2"><span id="wallet-balance">10</span> <span class="text-base font-medium">credits</span></div>
+          <div class="text-xs text-emerald-100 mt-2">Available for instant booking</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-slate-400">Starting Grant</div>
+          <div class="font-mono text-3xl font-bold text-slate-900 dark:text-white mt-2">10 <span class="text-base font-normal text-slate-400">credits</span></div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-2">Initial welcome allocation</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-slate-400">Net Ledger Sum</div>
+          <div id="wallet-ledger-sum" class="font-mono text-3xl font-bold text-slate-900 dark:text-white mt-2">+0</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-2">Earnings + Refunds − Bookings</div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-slate-400">Audit Reconciliation</div>
+          <div id="wallet-audit-status" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-sm font-bold">
+            ✓ Verified Balanced
+          </div>
+          <div id="wallet-audit-formula" class="font-mono text-xs text-slate-500 dark:text-slate-400 mt-2">10 + (0) = 10 cr</div>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="scroll-reveal bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 overflow-hidden shadow-xs">
+        <div class="px-5 py-4 border-b border-emerald-100 dark:border-slate-800 flex items-center justify-between bg-emerald-50/40 dark:bg-slate-900">
+          <h2 class="font-display font-bold text-lg">Transaction History</h2>
+          <span id="ledger-count-badge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-slate-800 text-emerald-800 dark:text-slate-300 font-semibold">0 entries</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-emerald-50/70 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-emerald-900/70 dark:text-slate-400 border-b border-emerald-200 dark:border-slate-800">
+                <th class="py-3.5 px-5">Date & Time</th>
+                <th class="py-3.5 px-5">Type</th>
+                <th class="py-3.5 px-5">Session / Description</th>
+                <th class="py-3.5 px-5">Booking ID</th>
+                <th class="py-3.5 px-5 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-emerald-100 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE D: MY SESSIONS (LEARNER BOOKINGS, CANCELLATION & RATINGS)       -->
+    <!-- ===================================================================== -->
+    <section id="view-sessions" class="module-view hidden space-y-6">
+      <div class="scroll-reveal flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">My Learning Sessions</h1>
+          <p class="text-sm text-emerald-800/80 dark:text-slate-400 mt-1">Manage bookings, cancel with automatic 2-hour refund rules, and rate completed sessions.</p>
+        </div>
+
+        <!-- List vs Calendar View Toggle -->
+        <div class="inline-flex rounded-xl bg-emerald-100/80 dark:bg-slate-800 p-1 self-start border border-emerald-200 dark:border-slate-700">
+          <button onclick="setSessionsViewMode('list')" id="btn-sessions-list" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-emerald-950 dark:text-white shadow-xs transition-all">
+            List View
+          </button>
+          <button onclick="setSessionsViewMode('calendar')" id="btn-sessions-calendar" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 dark:text-slate-300 transition-all">
+            Calendar Schedule
+          </button>
+        </div>
+      </div>
+
+      <!-- Policy Info Callout -->
+      <div class="scroll-reveal bg-[#dcfce7]/75 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="flex items-start gap-2.5 text-emerald-950 dark:text-emerald-200">
+          <svg class="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+          <div>
+            <strong>Cancellation Refund Policy:</strong> Cancel <strong>≥ 2 hours</strong> before start time for a <strong>100% full refund</strong>. Cancel <strong>&lt; 2 hours</strong> before start time for a <strong>50% refund (rounded down)</strong>. Max 3 active bookings allowed.
+          </div>
+        </div>
+        <span class="font-mono text-xs font-bold px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shrink-0">
+          Active Cap: <span id="sessions-active-cap">0</span> / 3
+        </span>
+      </div>
+
+      <!-- Container for List or Calendar -->
+      <div id="my-sessions-container"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE E: MENTOR DESK (CREATE OFFERS & COMPLETE SESSIONS)             -->
+    <!-- ===================================================================== -->
+    <section id="view-mentor" class="module-view hidden space-y-8">
+      <div class="scroll-reveal">
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Mentor Desk</h1>
+        <p class="text-sm text-emerald-800/80 dark:text-slate-400 mt-1">Publish new skill offers with time slots and mark started sessions as completed to earn credits.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Create Skill Offer Form -->
+        <div class="scroll-reveal lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs self-start">
+          <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white mb-1">Create New Skill Offer</h2>
+          <p class="text-xs text-emerald-700/80 dark:text-slate-400 mb-5">All fields, value under ₹1,00,000, and at least one future time slot (within 7 days) are required.</p>
+
+          <form id="create-offer-form" onsubmit="handleCreateOffer(event)" class="space-y-4">
+            <div>
+              <label for="offer-title" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Skill Title *</label>
+              <input type="text" id="offer-title" placeholder="e.g., React Hooks & State Architecture" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="offer-category" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category *</label>
+                <select id="offer-category" class="w-full px-3 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Programming">Programming</option>
+                  <option value="Design">Design</option>
+                  <option value="Music">Music</option>
+                  <option value="Languages">Languages</option>
+                  <option value="Academics">Academics</option>
+                  <option value="Data & AI">Data & AI</option>
+                </select>
+              </div>
+              <div>
+                <label for="offer-level" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Difficulty Level *</label>
+                <select id="offer-level" onchange="syncSuggestedInrPrice()" class="w-full px-3 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label for="offer-duration" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Duration *</label>
+                <select id="offer-duration" class="w-full px-2.5 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="30">30 Mins</option>
+                  <option value="60" selected>60 Mins</option>
+                </select>
+              </div>
+              <div>
+                <label for="offer-cost" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Credits (1–5) *</label>
+                <input type="number" id="offer-cost" min="1" max="5" value="2" class="w-full px-3 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="offer-inr-price" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Value ₹ (&lt;1L) *</label>
+                <input type="number" id="offer-inr-price" min="500" max="99999" value="9500" class="w-full px-3 py-2.5 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <!-- Add Time Slots Sub-control -->
+            <div class="pt-2 border-t border-emerald-100 dark:border-slate-800">
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Available Time Slots (Next 7 Days) *</label>
+              <div class="flex gap-2">
+                <input type="datetime-local" id="slot-datetime-input" class="flex-1 px-3 py-2 rounded-xl bg-emerald-50/50 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button type="button" onclick="addDraftSlot()" class="px-3.5 py-2 rounded-xl bg-[#dcfce7] hover:bg-emerald-200 text-emerald-900 border border-emerald-400 text-xs font-bold shrink-0 transition-colors">
+                  + Add Slot
+                </button>
+              </div>
+              <div id="draft-slots-list" class="mt-2.5 flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="create-offer-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium"></div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition-all">
+              Publish Skill Offer
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Incoming Bookings & Mentor's Offers -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Incoming Bookings Sorted by Start Time -->
+          <div class="scroll-reveal bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Bookings on Your Offers</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Sorted chronologically by start time. Mark completed once started to receive credits.</p>
+              </div>
+              <span id="mentor-bookings-count" class="font-mono text-xs px-3 py-1 rounded-full bg-[#dcfce7] dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-800">0 bookings</span>
+            </div>
+            <div id="mentor-bookings-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Mentor's Published Offers Summary -->
+          <div class="scroll-reveal bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white mb-4">Your Published Skill Listings</h2>
+            <div id="mentor-own-offers-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING CORNER AI HELPER WIDGET (SKILLSWAP AI MENTOR)                -->
+  <!-- ===================================================================== -->
+  <div id="ai-helper-wrapper" class="fixed bottom-5 left-5 z-40">
+    <!-- Expandable AI Chat Panel -->
+    <div id="ai-helper-panel" class="hidden mb-3 w-80 sm:w-96 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-2 border-indigo-200 dark:border-indigo-800 shadow-2xl overflow-hidden transition-all duration-300">
+      <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 px-4 py-3.5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-bold text-sm">✨</div>
+          <div>
+            <div class="font-display font-extrabold text-sm leading-tight">SkillSwap AI Guide</div>
+            <div class="text-[11px] text-emerald-100">Instant help • ID: 2601040085</div>
+          </div>
+        </div>
+        <button onclick="toggleAiHelper()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">✕</button>
+      </div>
+
+      <!-- AI Messages Feed -->
+      <div id="ai-chat-messages" class="p-4 space-y-3 max-h-64 overflow-y-auto text-xs sm:text-sm bg-slate-50/70 dark:bg-slate-950/60">
+        <div class="p-3 rounded-2xl rounded-tl-xs bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 text-slate-800 dark:text-slate-200 shadow-2xs">
+          👋 Hi! I'm your <strong>SkillSwap AI Assistant</strong>. Ask me about your credit balance, best skills to learn, booking rules, or tap a quick prompt below!
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
+        <button type="button" onclick="sendQuickAiPrompt('Recommend best skill for me')" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition-colors">🎯 Best Skill</button>
+        <button type="button" onclick="sendQuickAiPrompt('Check my wallet & active slots')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition-colors">💳 My Credits</button>
+        <button type="button" onclick="sendQuickAiPrompt('Explain 2-hour refund rule')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold transition-colors">⏱ Refund Rule</button>
+      </div>
+
+      <!-- Input Form -->
+      <form onsubmit="handleAiUserSubmit(event)" class="p-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
+        <input type="text" id="ai-user-input" placeholder="Ask AI anything about SkillSwap..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-colors">Send</button>
+      </form>
+    </div>
+
+    <!-- Corner Floating AI Trigger Button -->
+    <button onclick="toggleAiHelper()" class="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-display font-extrabold text-xs sm:text-sm shadow-xl shadow-indigo-600/30 border border-white/25 transition-all hover:scale-105">
+      <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm">✨</span>
+      <span>Ask AI Helper</span>
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-emerald-200 dark:border-slate-800 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-emerald-800/80 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-emerald-950 dark:text-slate-200">SkillSwap</span>
+        <span>• Peer Skill Exchange & Time-Credit Platform</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="font-mono font-semibold text-emerald-900 dark:text-slate-300">
+          Submitted by Enrollment ID: <span class="px-2 py-0.5 rounded-full bg-[#dcfce7] dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700">2601040085</span>
+        </div>
+        <button onclick="downloadProjectZipArchive()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xs transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download .ZIP
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SESSION BOOKING SLOT SELECTOR & VALIDATION MODAL             -->
+  <!-- ===================================================================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-offer-category" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#dcfce7] dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Category</span>
+          <h3 id="modal-offer-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-2">Skill Title</h3>
+          <p id="modal-offer-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mentor • 60 min • 3 credits</p>
+        </div>
+        <button onclick="closeBookingModal()" class="p-2 rounded-xl bg-emerald-50 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-slate-700 text-emerald-800 dark:text-slate-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Inline Validation / Confirmation Banner -->
+      <div id="modal-feedback-box" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-medium"></div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-slate-400 mb-2.5">Select an Available Time Slot (Next 7 Days)</h4>
+        <div id="modal-slots-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-emerald-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+        <span>Your Balance: <strong id="modal-member-balance" class="font-mono text-emerald-800 dark:text-white">10 cr</strong></span>
+        <button onclick="closeBookingModal()" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-slate-700 font-semibold text-emerald-900 dark:text-slate-200">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: RATE COMPLETED SESSION MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="rating-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-extrabold">Rate Completed Session</h3>
+        <button onclick="closeRatingModal()" class="p-2 rounded-xl bg-emerald-50 dark:bg-slate-800 text-emerald-800">✕</button>
+      </div>
+      <p id="rating-modal-desc" class="text-sm text-slate-600 dark:text-slate-300">How was your learning session?</p>
+      
+      <div class="flex items-center justify-center gap-2 py-2" id="star-selector">
+        <button type="button" onclick="selectStarRating(1)" data-star="1" class="star-btn text-3xl p-2 rounded-xl hover:scale-110 transition-transform">★</button>
+        <button type="button" onclick="selectStarRating(2)" data-star="2" class="star-btn text-3xl p-2 rounded-xl hover:scale-110 transition-transform">★</button>
+        <button type="button" onclick="selectStarRating(3)" data-star="3" class="star-btn text-3xl p-2 rounded-xl hover:scale-110 transition-transform">★</button>
+        <button type="button" onclick="selectStarRating(4)" data-star="4" class="star-btn text-3xl p-2 rounded-xl hover:scale-110 transition-transform">★</button>
+        <button type="button" onclick="selectStarRating(5)" data-star="5" class="star-btn text-3xl p-2 rounded-xl hover:scale-110 transition-transform">★</button>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeRatingModal()" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-slate-800 text-sm font-semibold text-emerald-900 dark:text-slate-200">Cancel</button>
+        <button onclick="submitSessionRating()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Submit Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: RESET DEMO CONFIRMATION MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Reset Demo Data?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        This will restore all 5 demo members, 14 initial skill offers with cover visuals & under-₹1L pricing, realistic test bookings, and clean 10-credit reconciled ledgers.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-slate-800 text-sm font-semibold text-emerald-900 dark:text-slate-200">Cancel</button>
+        <button onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Yes, Restore Initial Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CORE APPLICATION ENGINE (SINGLE SOURCE OF TRUTH FOR CREDITS & RULES)  -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'skillswap_app_state_v2_green_2601040085';
+    const THEME_KEY = 'skillswap_theme_v1';
+    const STARTING_CREDITS = 10;
+
+    let appState = null;
+    let activeTab = 'marketplace';
+    let sessionsViewMode = 'list';
+    let draftNewOfferSlots = [];
+    let activeBookingOfferId = null;
+    let activeRatingSessionId = null;
+    let selectedStarValue = 5;
+
+    // Helper: Offset hours from now in ISO format
+    function offsetFromNowISO(hoursOffset) {
+      return new Date(Date.now() + hoursOffset * 3600 * 1000).toISOString();
+    }
+
+    // Format Indian Rupee cleanly (e.g., ₹24,999)
+    function formatINR(amount) {
+      return '₹' + Number(amount).toLocaleString('en-IN');
+    }
+
+    // Auto-calculate default Rupee price under ₹1,00,000 by skill level
+    function getDefaultInrByLevel(level) {
+      if (level === 'Beginner') return 9500;
+      if (level === 'Intermediate') return 34500;
+      if (level === 'Advanced') return 74000;
+      return 12000;
+    }
+
+    // Generate clean inline SVG fallback data URI if external image fails to load
+    function getSkillFallbackSvg(title, category) {
+      const safeTitle = (title || category || 'SkillSwap').slice(0, 28).replace(/[<>&"']/g, '');
+      const safeCat = (category || 'Skill').replace(/[<>&"']/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#065f46"/>
+            <stop offset="55%" stop-color="#047857"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#g)"/>
+        <circle cx="690" cy="90" r="140" fill="#34d399" fill-opacity="0.16"/>
+        <circle cx="110" cy="390" r="170" fill="#a7f3d0" fill-opacity="0.12"/>
+        <rect x="48" y="48" width="160" height="34" rx="17" fill="#dcfce7" fill-opacity="0.92"/>
+        <text x="128" y="70" font-family="sans-serif" font-size="15" font-weight="bold" fill="#064e3b" text-anchor="middle">${safeCat}</text>
+        <text x="48" y="245" font-family="sans-serif" font-size="34" font-weight="bold" fill="#ffffff">${safeTitle}</text>
+        <text x="48" y="290" font-family="sans-serif" font-size="18" fill="#d1fae5">SkillSwap Peer Exchange • ID: 2601040085</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Pick a relevant topic-matched image URL for newly created offers
+    function getTopicImageUrl(title, category) {
+      const t = (title + ' ' + category).toLowerCase();
+      if (t.includes('react') || t.includes('typescript') || t.includes('web') || t.includes('javascript')) {
+        return 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=800&q=80';
+      }
+      if (t.includes('python') || t.includes('data') || t.includes('pandas') || t.includes('ai')) {
+        return 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80';
+      }
+      if (t.includes('figma') || t.includes('ui') || t.includes('design') || t.includes('typography')) {
+        return 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=800&q=80';
+      }
+      if (t.includes('guitar') || t.includes('piano') || t.includes('music')) {
+        return 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80';
+      }
+      if (t.includes('spanish') || t.includes('japanese') || t.includes('language')) {
+        return 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80';
+      }
+      const byCategory = {
+        Programming: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+        Design: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=800&q=80',
+        Music: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=800&q=80',
+        Languages: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80',
+        Academics: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=80',
+        'Data & AI': 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=800&q=80'
+      };
+      return byCategory[category] || byCategory.Programming;
+    }
+
+    // Generate Initial Seed Data with level-adjusted Rupee values (< ₹1,00,000) & relevant skill photos
+    function createSeedState() {
+      const members = [
+        { id: 'm1', name: 'Aarav Sharma', dept: 'Computer Science' },
+        { id: 'm2', name: 'Priya Nair', dept: 'Product Design' },
+        { id: 'm3', name: 'Rohan Verma', dept: 'Data Science' },
+        { id: 'm4', name: 'Ananya Iyer', dept: 'Music & Arts' },
+        { id: 'm5', name: 'Kabir Mehta', dept: 'Applied Mathematics' }
+      ];
+
+      // 14 Diverse Offers across 6 categories, each with a matched cover picture & INR value < ₹1,00,000 scaled by level
+      const offers = [
+        {
+          id: 'off-1', mentorId: 'm2', title: 'Figma Auto-Layout & Design Systems',
+          category: 'Design', level: 'Intermediate', duration: 60, cost: 3, inrPrice: 32500,
+          imageUrl: 'https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 24, ratingCount: 5,
+          slots: [
+            { id: 'sl-101', startTime: offsetFromNowISO(-0.3), bookedBy: 'm1', sessionId: 'SS-1001' },
+            { id: 'sl-102', startTime: offsetFromNowISO(5), bookedBy: null, sessionId: null },
+            { id: 'sl-103', startTime: offsetFromNowISO(26), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-2', mentorId: 'm1', title: 'Full-Stack React & TypeScript Patterns',
+          category: 'Programming', level: 'Advanced', duration: 60, cost: 4, inrPrice: 78500,
+          imageUrl: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 29, ratingCount: 6,
+          slots: [
+            { id: 'sl-201', startTime: offsetFromNowISO(0.75), bookedBy: 'm2', sessionId: 'SS-1002' },
+            { id: 'sl-202', startTime: offsetFromNowISO(18), bookedBy: null, sessionId: null },
+            { id: 'sl-203', startTime: offsetFromNowISO(48), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-3', mentorId: 'm3', title: 'Python Pandas & Exploratory Data Analysis',
+          category: 'Data & AI', level: 'Beginner', duration: 60, cost: 2, inrPrice: 11500,
+          imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 19, ratingCount: 4,
+          slots: [
+            { id: 'sl-301', startTime: offsetFromNowISO(8), bookedBy: 'm1', sessionId: 'SS-1003' },
+            { id: 'sl-302', startTime: offsetFromNowISO(30), bookedBy: null, sessionId: null },
+            { id: 'sl-303', startTime: offsetFromNowISO(54), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-4', mentorId: 'm4', title: 'Acoustic Guitar Fingerpicking Essentials',
+          category: 'Music', level: 'Beginner', duration: 30, cost: 2, inrPrice: 8999,
+          imageUrl: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 15, ratingCount: 3,
+          slots: [
+            { id: 'sl-401', startTime: offsetFromNowISO(4), bookedBy: null, sessionId: null },
+            { id: 'sl-402', startTime: offsetFromNowISO(28), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-5', mentorId: 'm5', title: 'Linear Algebra & Eigenvalues Intuition',
+          category: 'Academics', level: 'Intermediate', duration: 60, cost: 3, inrPrice: 28000,
+          imageUrl: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 23, ratingCount: 5,
+          slots: [
+            { id: 'sl-501', startTime: offsetFromNowISO(6), bookedBy: null, sessionId: null },
+            { id: 'sl-502', startTime: offsetFromNowISO(32), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-6', mentorId: 'm1', title: 'Git & GitHub Collaborative Workflows',
+          category: 'Programming', level: 'Beginner', duration: 30, cost: 1, inrPrice: 5499,
+          imageUrl: 'https://images.unsplash.com/photo-1556075798-4825dfaaf498?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 14, ratingCount: 3,
+          slots: [
+            { id: 'sl-601', startTime: offsetFromNowISO(3), bookedBy: null, sessionId: null },
+            { id: 'sl-602', startTime: offsetFromNowISO(22), bookedBy: null, sessionId: null },
+            { id: 'sl-603', startTime: offsetFromNowISO(72), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-7', mentorId: 'm2', title: 'UI Typography & Color Contrast Mastery',
+          category: 'Design', level: 'Beginner', duration: 30, cost: 2, inrPrice: 9999,
+          imageUrl: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 9, ratingCount: 2,
+          slots: [
+            { id: 'sl-701', startTime: offsetFromNowISO(14), bookedBy: 'm3', sessionId: 'SS-1004' }
+          ]
+        },
+        {
+          id: 'off-8', mentorId: 'm3', title: 'SQL Query Optimization & Indexing',
+          category: 'Data & AI', level: 'Intermediate', duration: 60, cost: 3, inrPrice: 38500,
+          imageUrl: 'https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 28, ratingCount: 6,
+          slots: [
+            { id: 'sl-801', startTime: offsetFromNowISO(10), bookedBy: null, sessionId: null },
+            { id: 'sl-802', startTime: offsetFromNowISO(40), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-9', mentorId: 'm4', title: 'Conversational Spanish for Travelers',
+          category: 'Languages', level: 'Beginner', duration: 30, cost: 1, inrPrice: 4999,
+          imageUrl: 'https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 19, ratingCount: 4,
+          slots: [
+            { id: 'sl-901', startTime: offsetFromNowISO(7), bookedBy: null, sessionId: null },
+            { id: 'sl-902', startTime: offsetFromNowISO(25), bookedBy: null, sessionId: null },
+            { id: 'sl-903', startTime: offsetFromNowISO(60), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-10', mentorId: 'm5', title: 'Probability & Bayesian Inference Workshop',
+          category: 'Academics', level: 'Advanced', duration: 60, cost: 5, inrPrice: 92000,
+          imageUrl: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 10, ratingCount: 2,
+          slots: [
+            { id: 'sl-1001', startTime: offsetFromNowISO(12), bookedBy: null, sessionId: null },
+            { id: 'sl-1002', startTime: offsetFromNowISO(50), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-11', mentorId: 'm1', title: 'REST API Design & Node.js Security',
+          category: 'Programming', level: 'Intermediate', duration: 60, cost: 3, inrPrice: 42000,
+          imageUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 18, ratingCount: 4,
+          slots: [
+            { id: 'sl-1101', startTime: offsetFromNowISO(16), bookedBy: null, sessionId: null },
+            { id: 'sl-1102', startTime: offsetFromNowISO(44), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-12', mentorId: 'm2', title: 'Interactive Prototyping & Micro-interactions',
+          category: 'Design', level: 'Advanced', duration: 60, cost: 4, inrPrice: 68000,
+          imageUrl: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 15, ratingCount: 3,
+          slots: [
+            { id: 'sl-1201', startTime: offsetFromNowISO(20), bookedBy: null, sessionId: null },
+            { id: 'sl-1202', startTime: offsetFromNowISO(66), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-13', mentorId: 'm4', title: 'Music Theory & Chord Progressions on Piano',
+          category: 'Music', level: 'Intermediate', duration: 60, cost: 3, inrPrice: 29500,
+          imageUrl: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 14, ratingCount: 3,
+          slots: [
+            { id: 'sl-1301', startTime: offsetFromNowISO(9), bookedBy: null, sessionId: null },
+            { id: 'sl-1302', startTime: offsetFromNowISO(36), bookedBy: null, sessionId: null }
+          ]
+        },
+        {
+          id: 'off-14', mentorId: 'm5', title: 'Japanese Hiragana & Everyday Phrases',
+          category: 'Languages', level: 'Beginner', duration: 30, cost: 2, inrPrice: 7999,
+          imageUrl: 'https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=800&q=80',
+          ratingSum: 9, ratingCount: 2,
+          slots: [
+            { id: 'sl-1401', startTime: offsetFromNowISO(11), bookedBy: null, sessionId: null },
+            { id: 'sl-1402', startTime: offsetFromNowISO(46), bookedBy: null, sessionId: null }
+          ]
+        }
+      ];
+
+      const sessions = [
+        {
+          id: 'SS-1001',
+          offerId: 'off-1',
+          slotId: 'sl-101',
+          learnerId: 'm1',
+          mentorId: 'm2',
+          skillTitle: 'Figma Auto-Layout & Design Systems',
+          startTime: offers[0].slots[0].startTime,
+          duration: 60,
+          cost: 3,
+          status: 'Booked',
+          rated: false,
+          ratingValue: null
+        },
+        {
+          id: 'SS-1002',
+          offerId: 'off-2',
+          slotId: 'sl-201',
+          learnerId: 'm2',
+          mentorId: 'm1',
+          skillTitle: 'Full-Stack React & TypeScript Patterns',
+          startTime: offers[1].slots[0].startTime,
+          duration: 60,
+          cost: 4,
+          status: 'Booked',
+          rated: false,
+          ratingValue: null
+        },
+        {
+          id: 'SS-1003',
+          offerId: 'off-3',
+          slotId: 'sl-301',
+          learnerId: 'm1',
+          mentorId: 'm3',
+          skillTitle: 'Python Pandas & Exploratory Data Analysis',
+          startTime: offers[2].slots[0].startTime,
+          duration: 60,
+          cost: 2,
+          status: 'Booked',
+          rated: false,
+          ratingValue: null
+        },
+        {
+          id: 'SS-1004',
+          offerId: 'off-7',
+          slotId: 'sl-701',
+          learnerId: 'm3',
+          mentorId: 'm2',
+          skillTitle: 'UI Typography & Color Contrast Mastery',
+          startTime: offers[6].slots[0].startTime,
+          duration: 30,
+          cost: 2,
+          status: 'Booked',
+          rated: false,
+          ratingValue: null
+        }
+      ];
+
+      const ledger = [
+        {
+          id: 'led-1', memberId: 'm1', type: 'Booking', amount: -3,
+          sessionId: 'SS-1001', offerTitle: 'Figma Auto-Layout & Design Systems',
+          note: 'Booked session with Priya Nair', timestamp: offsetFromNowISO(-2)
+        },
+        {
+          id: 'led-2', memberId: 'm2', type: 'Booking', amount: -4,
+          sessionId: 'SS-1002', offerTitle: 'Full-Stack React & TypeScript Patterns',
+          note: 'Booked session with Aarav Sharma', timestamp: offsetFromNowISO(-1.5)
+        },
+        {
+          id: 'led-3', memberId: 'm1', type: 'Booking', amount: -2,
+          sessionId: 'SS-1003', offerTitle: 'Python Pandas & Exploratory Data Analysis',
+          note: 'Booked session with Rohan Verma', timestamp: offsetFromNowISO(-1)
+        },
+        {
+          id: 'led-4', memberId: 'm3', type: 'Booking', amount: -2,
+          sessionId: 'SS-1004', offerTitle: 'UI Typography & Color Contrast Mastery',
+          note: 'Booked session with Priya Nair', timestamp: offsetFromNowISO(-0.8)
+        }
+      ];
+
+      return {
+        activeMemberId: 'm1',
+        members,
+        offers,
+        sessions,
+        ledger
+      };
+    }
+
+    // Load or initialize state (ensuring all offers have level-scaled INR price & imageUrl)
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.members && parsed.offers && parsed.sessions && parsed.ledger) {
+            parsed.offers = parsed.offers.map(off => ({
+              ...off,
+              inrPrice: (off.inrPrice && off.inrPrice < 100000) ? off.inrPrice : getDefaultInrByLevel(off.level),
+              imageUrl: off.imageUrl || getTopicImageUrl(off.title, off.category)
+            }));
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage:', e);
+      }
+      const seeded = createSeedState();
+      saveState(seeded);
+      return seeded;
+    }
+
+    function saveState(stateToSave = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // SINGLE SOURCE OF TRUTH: CREDIT INTEGRITY & LEDGER COMPUTATION
+    // =========================================================================
+    function getMemberLedger(memberId) {
+      return appState.ledger
+        .filter(entry => entry.memberId === memberId)
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    }
+
+    function getMemberBalance(memberId) {
+      const sumLedger = appState.ledger
+        .filter(entry => entry.memberId === memberId)
+        .reduce((acc, entry) => acc + Number(entry.amount), 0);
+      return STARTING_CREDITS + sumLedger;
+    }
+
+    function getMemberById(memberId) {
+      return appState.members.find(m => m.id === memberId);
+    }
+
+    function getOfferById(offerId) {
+      return appState.offers.find(o => o.id === offerId);
+    }
+
+    function getActiveBookingsForLearner(learnerId) {
+      return appState.sessions.filter(s => s.learnerId === learnerId && s.status === 'Booked');
+    }
+
+    function getOpenSlotsCount(offer) {
+      const now = new Date();
+      return offer.slots.filter(sl => sl.bookedBy === null && new Date(sl.startTime) > now).length;
+    }
+
+    function getAverageRating(offer) {
+      if (!offer.ratingCount || offer.ratingCount === 0) return 0;
+      return offer.ratingSum / offer.ratingCount;
+    }
+
+    function formatDateTime(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleString('en-IN', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatTimeRange(startIso, durationMins) {
+      const start = new Date(startIso);
+      const end = new Date(start.getTime() + durationMins * 60000);
+      const datePart = start.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' });
+      const startPart = start.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const endPart = end.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      return `${datePart} • ${startPart} – ${endPart}`;
+    }
+
+    // Toast Notification Utility
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-emerald-900 dark:bg-emerald-700 text-white border-emerald-700'
+      };
+      const icons = {
+        success: '✓',
+        error: '✕',
+        info: 'ℹ'
+      };
+      toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="font-bold shrink-0 mt-0.5">${icons[type] || 'ℹ'}</span><span class="leading-snug">${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    // =========================================================================
+    // NAVIGATION & THEME CONTROLS
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.module-view').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('page-transition-enter');
+      });
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        // Force reflow so smooth page transition replays cleanly every switch
+        void target.offsetWidth;
+        target.classList.add('page-transition-enter');
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabName;
+        if (isTarget) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-emerald-900', 'dark:text-slate-300', 'hover:bg-emerald-100/70', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-emerald-900', 'dark:text-slate-300', 'hover:bg-emerald-100/70', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function handleMemberChange(newMemberId) {
+      appState.activeMemberId = newMemberId;
+      saveState();
+      const member = getMemberById(newMemberId);
+      showToast(`Switched active member to ${member.name}`, 'info');
+      renderAll();
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetDemo() {
+      appState = createSeedState();
+      saveState();
+      closeResetModal();
+      showToast('Demo data restored to initial state (all ledgers reconciled).', 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // HEADER & GLOBAL TELEMETRY RENDERER
+    // =========================================================================
+    function setTextSafe(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function renderHeaderAndStats() {
+      const activeId = appState.activeMemberId;
+      const select = document.getElementById('member-select');
+      if (select) {
+        select.innerHTML = appState.members.map(m => 
+          `<option value="${m.id}" class="bg-white text-slate-900 dark:bg-slate-800 dark:text-white font-semibold" ${m.id === activeId ? 'selected' : ''}>${m.name}</option>`
+        ).join('');
+      }
+
+      const balance = getMemberBalance(activeId);
+      const activeBookings = getActiveBookingsForLearner(activeId).length;
+      const mentorBookingsCount = appState.sessions.filter(s => s.mentorId === activeId && s.status === 'Booked').length;
+      const totalOpenSlots = appState.offers.reduce((sum, off) => sum + getOpenSlotsCount(off), 0);
+
+      setTextSafe('header-balance', balance);
+      setTextSafe('hero-balance', balance);
+      setTextSafe('hero-active-bookings', activeBookings);
+      setTextSafe('hero-total-offers', appState.offers.length);
+      setTextSafe('hero-open-slots', totalOpenSlots);
+
+      setTextSafe('badge-my-sessions', activeBookings);
+      setTextSafe('badge-mentor-desk', mentorBookingsCount);
+    }
+
+    // =========================================================================
+    // MODULE A: SKILL MARKETPLACE, RECOMMENDATIONS & LEADERBOARD
+    // =========================================================================
+    // Distinct vibrant color palettes per skill category (not monotonic/PDF-like)
+    function getCategoryTheme(category) {
+      const themes = {
+        Programming: {
+          cardBorder: 'border-indigo-200/90 dark:border-indigo-800/70',
+          accentBg: 'from-indigo-50/80 via-white to-sky-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30',
+          pill: 'bg-indigo-600 text-white',
+          subBox: 'bg-indigo-50/90 border-indigo-200 dark:bg-indigo-950/40 dark:border-indigo-800/70',
+          btn: 'from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 shadow-indigo-500/25'
+        },
+        Design: {
+          cardBorder: 'border-rose-200/90 dark:border-rose-800/70',
+          accentBg: 'from-rose-50/80 via-white to-amber-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/30',
+          pill: 'bg-rose-600 text-white',
+          subBox: 'bg-rose-50/90 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800/70',
+          btn: 'from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 shadow-rose-500/25'
+        },
+        'Data & AI': {
+          cardBorder: 'border-cyan-200/90 dark:border-cyan-800/70',
+          accentBg: 'from-cyan-50/80 via-white to-teal-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-cyan-950/30',
+          pill: 'bg-cyan-700 text-white',
+          subBox: 'bg-cyan-50/90 border-cyan-200 dark:bg-cyan-950/40 dark:border-cyan-800/70',
+          btn: 'from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 shadow-cyan-500/25'
+        },
+        Music: {
+          cardBorder: 'border-amber-200/90 dark:border-amber-800/70',
+          accentBg: 'from-amber-50/80 via-white to-orange-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/30',
+          pill: 'bg-amber-600 text-white',
+          subBox: 'bg-amber-50/90 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800/70',
+          btn: 'from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-amber-500/25'
+        },
+        Languages: {
+          cardBorder: 'border-emerald-200/90 dark:border-emerald-800/70',
+          accentBg: 'from-emerald-50/80 via-white to-lime-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30',
+          pill: 'bg-emerald-600 text-white',
+          subBox: 'bg-emerald-50/90 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800/70',
+          btn: 'from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-500/25'
+        },
+        Academics: {
+          cardBorder: 'border-violet-200/90 dark:border-violet-800/70',
+          accentBg: 'from-violet-50/80 via-white to-purple-50/60 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/30',
+          pill: 'bg-violet-600 text-white',
+          subBox: 'bg-violet-50/90 border-violet-200 dark:bg-violet-950/40 dark:border-violet-800/70',
+          btn: 'from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 shadow-violet-500/25'
+        }
+      };
+      return themes[category] || themes.Languages;
+    }
+
+    function renderRecommendationsAndLeaderboard() {
+      const activeId = appState.activeMemberId;
+      const activeMember = getMemberById(activeId);
+      document.getElementById('rec-member-name').textContent = activeMember.name.split(' ')[0];
+
+      // Determine categories learner has booked before
+      const pastSessions = appState.sessions.filter(s => s.learnerId === activeId);
+      const bookedCategories = new Set(
+        pastSessions.map(s => getOfferById(s.offerId)?.category).filter(Boolean)
+      );
+
+      let candidates = appState.offers.filter(o => o.mentorId !== activeId && getOpenSlotsCount(o) > 0);
+      let matched = candidates.filter(o => bookedCategories.has(o.category));
+
+      const badge = document.getElementById('rec-reason-badge');
+      if (matched.length > 0) {
+        badge.textContent = `Matched to ${Array.from(bookedCategories).join(', ')}`;
+      } else {
+        matched = [...candidates].sort((a, b) => getAverageRating(b) - getAverageRating(a));
+        badge.textContent = 'Top-Rated Open Session';
+      }
+
+      // Render a single focused spotlight skill (1 skill, not 2 side-by-side)
+      const recList = document.getElementById('recommended-list');
+      const topPick = matched[0];
+      if (!topPick) {
+        recList.innerHTML = `<div class="text-xs text-slate-500 py-4">No open external sessions right now. Check back soon!</div>`;
+      } else {
+        const mentor = getMemberById(topPick.mentorId);
+        const avg = getAverageRating(topPick).toFixed(1);
+        const fallbackSrc = getSkillFallbackSvg(topPick.title, topPick.category);
+        const theme = getCategoryTheme(topPick.category);
+        recList.innerHTML = `
+          <div class="p-4 rounded-2xl bg-gradient-to-r ${theme.accentBg} border ${theme.cardBorder} flex flex-col sm:flex-row items-center gap-4">
+            <img src="${topPick.imageUrl}" onerror="this.onerror=null;this.src='${fallbackSrc}';" alt="${topPick.title}" class="w-full sm:w-40 h-28 rounded-xl object-cover shrink-0 shadow-xs" />
+            <div class="flex-1 min-w-0 w-full space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${theme.pill}">${topPick.category} • ${topPick.level}</span>
+                <span class="font-mono text-xs font-extrabold text-amber-600 dark:text-amber-400">★ ${avg} (${topPick.ratingCount})</span>
+              </div>
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">${topPick.title}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Mentor: <strong>${mentor.name}</strong> • ${topPick.duration} mins</p>
+              <div class="flex items-center justify-between pt-1 gap-2">
+                <span class="font-mono text-xs font-extrabold text-slate-900 dark:text-emerald-300">${topPick.cost} credits <span class="text-slate-400 font-normal">|</span> Worth ${formatINR(topPick.inrPrice)}</span>
+                <button onclick="openBookingModal('${topPick.id}')" class="px-4 py-2 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-bold shadow-sm transition-all shrink-0">
+                  Book Now →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Top Mentors Leaderboard (by completed sessions)
+      const mentorStats = appState.members.map(m => {
+        const completed = appState.sessions.filter(s => s.mentorId === m.id && s.status === 'Completed').length;
+        const earned = appState.ledger
+          .filter(l => l.memberId === m.id && l.type === 'Earning')
+          .reduce((sum, l) => sum + l.amount, 0);
+        return { ...m, completed, earned };
+      }).sort((a, b) => b.completed - a.completed || b.earned - a.earned);
+
+      const rankBadges = [
+        'bg-amber-400 text-slate-950',
+        'bg-indigo-600 text-white',
+        'bg-emerald-600 text-white',
+        'bg-rose-500 text-white'
+      ];
+
+      const lbEl = document.getElementById('leaderboard-list');
+      lbEl.innerHTML = mentorStats.slice(0, 4).map((m, idx) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg font-mono text-xs font-extrabold flex items-center justify-center ${rankBadges[idx] || 'bg-slate-200 text-slate-800'}">
+              #${idx + 1}
+            </span>
+            <div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white">${m.name}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.dept}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-400">${m.completed} taught</div>
+            <div class="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">+${m.earned} cr earned</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearMarketplaceFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-category').value = 'ALL';
+      document.getElementById('filter-level').value = 'ALL';
+      document.getElementById('sort-offers').value = 'rating-desc';
+      renderMarketplace();
+    }
+
+    // Smooth Scroll to the next skill card in the one-by-one feed
+    function scrollToSkillIndex(nextIdx) {
+      const target = document.getElementById(`skill-showcase-item-${nextIdx}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderMarketplace() {
+      renderRecommendationsAndLeaderboard();
+
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const catFilter = document.getElementById('filter-category').value;
+      const lvlFilter = document.getElementById('filter-level').value;
+      const sortBy = document.getElementById('sort-offers').value;
+      const activeId = appState.activeMemberId;
+
+      let filtered = appState.offers.filter(off => {
+        const mentor = getMemberById(off.mentorId);
+        const matchesSearch = !query ||
+          off.title.toLowerCase().includes(query) ||
+          (mentor && mentor.name.toLowerCase().includes(query));
+        const matchesCat = catFilter === 'ALL' || off.category === catFilter;
+        const matchesLvl = lvlFilter === 'ALL' || off.level === lvlFilter;
+        return matchesSearch && matchesCat && matchesLvl;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'rating-desc') return getAverageRating(b) - getAverageRating(a);
+        if (sortBy === 'cost-asc') return a.cost - b.cost;
+        if (sortBy === 'cost-desc') return b.cost - a.cost;
+        if (sortBy === 'inr-asc') return (a.inrPrice || 0) - (b.inrPrice || 0);
+        if (sortBy === 'inr-desc') return (b.inrPrice || 0) - (a.inrPrice || 0);
+        if (sortBy === 'slots-desc') return getOpenSlotsCount(b) - getOpenSlotsCount(a);
+        return 0;
+      });
+
+      document.getElementById('marketplace-count-label').textContent = `Showing ${filtered.length} of ${appState.offers.length} skill offers (1 per row)`;
+
+      const grid = document.getElementById('marketplace-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-indigo-200 dark:border-slate-800 p-10 text-center space-y-3">
+            <div class="text-3xl">🎨</div>
+            <h3 class="font-display font-bold text-lg">No matching skill offers found</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Try adjusting your search keywords, category, or difficulty level filter.</p>
+            <button onclick="clearMarketplaceFilters()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      const levelColors = {
+        Beginner: 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800',
+        Intermediate: 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800',
+        Advanced: 'bg-purple-100 text-purple-900 border border-purple-300 dark:bg-purple-950 dark:text-purple-300 dark:border-purple-800'
+      };
+
+      // ONE-BY-ONE EDITORIAL SHOWCASE CARDS (1 Skill per Row)
+      grid.innerHTML = filtered.map((off, index) => {
+        const mentor = getMemberById(off.mentorId);
+        const openSlots = getOpenSlotsCount(off);
+        const isFullyBooked = openSlots === 0;
+        const isOwnOffer = off.mentorId === activeId;
+        const avgRating = off.ratingCount > 0 ? getAverageRating(off).toFixed(1) : 'New';
+        const fallbackSrc = getSkillFallbackSvg(off.title, off.category);
+        const inrDisplay = formatINR(off.inrPrice || getDefaultInrByLevel(off.level));
+        const theme = getCategoryTheme(off.category);
+        const hasNext = index < filtered.length - 1;
+
+        let actionButtonHtml = '';
+        if (isOwnOffer) {
+          actionButtonHtml = `
+            <button onclick="handleSelfBookAttempt()" class="w-full sm:w-auto py-3 px-6 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold cursor-not-allowed">
+              Your Skill Listing (Cannot Self-Book)
+            </button>
+          `;
+        } else if (isFullyBooked) {
+          actionButtonHtml = `
+            <button disabled class="w-full sm:w-auto py-3 px-6 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 text-xs sm:text-sm font-extrabold cursor-not-allowed">
+              Fully Booked (0 Open Slots)
+            </button>
+          `;
+        } else {
+          actionButtonHtml = `
+            <button onclick="openBookingModal('${off.id}')" class="w-full sm:w-auto py-3 px-6 rounded-2xl bg-gradient-to-r ${theme.btn} text-white text-xs sm:text-sm font-extrabold shadow-md transition-all hover:-translate-y-0.5">
+              Select Time Slot & Book (${off.cost} cr) →
+            </button>
+          `;
+        }
+
+        return `
+          <article id="skill-showcase-item-${index}" class="skill-reveal bg-gradient-to-br ${theme.accentBg} rounded-3xl border-2 ${isOwnOffer ? 'border-emerald-500 ring-2 ring-emerald-300/60' : theme.cardBorder} overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group">
+            <div class="flex flex-col md:flex-row">
+              
+              <!-- Left Visual Picture Panel (Wide Showcase Image) -->
+              <div class="relative md:w-5/12 aspect-video md:aspect-auto overflow-hidden bg-slate-200 dark:bg-slate-800">
+                <img src="${off.imageUrl}" onerror="this.onerror=null;this.src='${fallbackSrc}';" alt="${off.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent"></div>
+                
+                <!-- Skill Index Number Badge -->
+                <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+                  <span class="font-mono text-xs font-extrabold px-3 py-1 rounded-full bg-slate-950/80 text-white backdrop-blur-xs">
+                    #${String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="text-xs font-extrabold px-3 py-1 rounded-full shadow-xs ${theme.pill}">
+                    ${off.category}
+                  </span>
+                </div>
+
+                <!-- Bottom Image Overlay: Rupee Value (< ₹1,00,000) & Star Rating -->
+                <div class="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs sm:text-sm font-extrabold px-3 py-1.5 rounded-xl bg-white/95 text-slate-950 shadow-sm">
+                    Value ${inrDisplay}
+                  </span>
+                  <span class="font-mono text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-950/85 text-amber-300 backdrop-blur-xs">
+                    ★ ${avgRating} (${off.ratingCount})
+                  </span>
+                </div>
+              </div>
+
+              <!-- Right Content & Action Panel -->
+              <div class="md:w-7/12 p-5 sm:p-7 flex flex-col justify-between gap-5">
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold px-3 py-1 rounded-full ${levelColors[off.level] || ''}">${off.level} Level</span>
+                    <span class="text-xs text-slate-600 dark:text-slate-400">
+                      Mentor: <strong class="text-slate-900 dark:text-white">${mentor.name}</strong> <span class="text-slate-400">(${mentor.dept})</span>
+                      ${isOwnOffer ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">YOUR OFFER</span>' : ''}
+                    </span>
+                  </div>
+
+                  <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white leading-snug">
+                    ${off.title}
+                  </h3>
+
+                  <!-- 3 Colorful Info Chips -->
+                  <div class="grid grid-cols-3 gap-2.5 pt-1">
+                    <div class="rounded-2xl border p-3 ${theme.subBox}">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Duration</div>
+                      <div class="font-mono text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">${off.duration} mins</div>
+                    </div>
+                    <div class="rounded-2xl border p-3 ${theme.subBox}">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Time Credit</div>
+                      <div class="font-mono text-sm font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5">${off.cost} credit${off.cost > 1 ? 's' : ''}</div>
+                    </div>
+                    <div class="rounded-2xl border p-3 ${isFullyBooked ? 'bg-rose-50 border-rose-200 dark:bg-rose-950/40' : theme.subBox}">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Availability</div>
+                      <div class="font-mono text-sm font-extrabold ${isFullyBooked ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'} mt-0.5">
+                        ${isFullyBooked ? '0 Slots' : `${openSlots} Open`}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Bar + Next Skill Smooth Scroll Cue -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                  ${actionButtonHtml}
+                  ${hasNext ? `
+                    <button type="button" onclick="scrollToSkillIndex(${index + 1})" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors">
+                      Next Skill ↓
+                    </button>
+                  ` : `
+                    <a href="#skills-one-by-one-feed" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Back to Top ↑
+                    </a>
+                  `}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach IntersectionObserver for smooth one-by-one scroll reveal animations
+      initSkillScrollReveal();
+    }
+
+    function initSkillScrollReveal() {
+      const items = document.querySelectorAll('.skill-reveal, .scroll-reveal');
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -20px 0px'
+      });
+
+      items.forEach((el, idx) => {
+        if (idx === 0) {
+          el.classList.add('is-visible');
+        } else {
+          observer.observe(el);
+        }
+      });
+    }
+
+    // =========================================================================
+    // CORNER AI HELPER ASSISTANT LOGIC
+    // =========================================================================
+    function toggleAiHelper() {
+      const panel = document.getElementById('ai-helper-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+    }
+
+    function appendAiMessage(text, sender = 'ai') {
+      const box = document.getElementById('ai-chat-messages');
+      if (!box) return;
+      const bubble = document.createElement('div');
+      if (sender === 'user') {
+        bubble.className = 'ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-xs bg-indigo-600 text-white font-medium shadow-2xs';
+        bubble.textContent = text;
+      } else {
+        bubble.className = 'mr-auto max-w-[92%] p-3 rounded-2xl rounded-tl-xs bg-white dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 text-slate-800 dark:text-slate-200 shadow-2xs leading-relaxed';
+        bubble.innerHTML = text;
+      }
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateAiReply(query) {
+      const q = query.toLowerCase();
+      const member = getMemberById(appState.activeMemberId);
+      const balance = getMemberBalance(member.id);
+      const activeCount = getActiveBookingsForLearner(member.id).length;
+
+      if (q.includes('credit') || q.includes('wallet') || q.includes('balance')) {
+        return `<strong>${member.name}</strong> currently has <strong>${balance} time credits</strong> and <strong>${activeCount}/3</strong> active bookings. You can teach any skill on the <em>Mentor Desk</em> to earn more credits!`;
+      }
+      if (q.includes('refund') || q.includes('cancel') || q.includes('2-hour') || q.includes('rule')) {
+        return `⏱ <strong>2-Hour Cancellation Rule:</strong> Cancel at least <strong>2 hours before</strong> start time for a <strong>100% full refund</strong>. Within 2 hours, you receive a <strong>50% refund (rounded down)</strong> and the slot reopens automatically.`;
+      }
+      if (q.includes('recommend') || q.includes('skill') || q.includes('best') || q.includes('learn')) {
+        const best = appState.offers
+          .filter(o => o.mentorId !== member.id && getOpenSlotsCount(o) > 0)
+          .sort((a, b) => getAverageRating(b) - getAverageRating(a))[0];
+        if (best) {
+          const mentor = getMemberById(best.mentorId);
+          return `🎯 I recommend <strong>"${best.title}"</strong> by <strong>${mentor.name}</strong> (${best.level} • ${best.cost} cr • valued ${formatINR(best.inrPrice)}). Scroll down the Skill Showcase to book an open slot!`;
+        }
+      }
+      if (q.includes('enrollment') || q.includes('id') || q.includes('roll')) {
+        return `🎓 Verified Student Enrollment ID displayed across this platform is <strong class="font-mono text-indigo-600 dark:text-indigo-400">2601040085</strong>.`;
+      }
+      return `✨ Here to help, <strong>${member.name.split(' ')[0]}</strong>! You have <strong>${balance} cr</strong> available. Browse skills one by one on the Showcase, check your reconciled ledger in <em>Credit Wallet</em>, or list a skill in <em>Mentor Desk</em>.`;
+    }
+
+    function sendQuickAiPrompt(promptText) {
+      appendAiMessage(promptText, 'user');
+      setTimeout(() => {
+        appendAiMessage(generateAiReply(promptText), 'ai');
+      }, 220);
+    }
+
+    function handleAiUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-user-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      appendAiMessage(val, 'user');
+      setTimeout(() => {
+        appendAiMessage(generateAiReply(val), 'ai');
+      }, 240);
+    }
+
+    function handleSelfBookAttempt() {
+      showToast('Blocked: You cannot book your own skill offer. Switch members in the top bar to test booking this offer.', 'error');
+    }
+
+    // =========================================================================
+    // MODULE C: SESSION BOOKING ENGINE & ALL 5 BLOCKING RULES
+    // =========================================================================
+    function validateAndBookSlot(offerId, slotId) {
+      const learnerId = appState.activeMemberId;
+      const offer = getOfferById(offerId);
+      if (!offer) return { ok: false, reason: 'Offer not found.' };
+
+      // Block 1: Learner trying to book their own offer
+      if (offer.mentorId === learnerId) {
+        return { ok: false, reason: 'Blocked: You cannot book your own skill offer.' };
+      }
+
+      const slot = offer.slots.find(s => s.id === slotId);
+      if (!slot) return { ok: false, reason: 'Time slot not found.' };
+
+      // Block 2: Slot already taken or in the past
+      if (slot.bookedBy !== null) {
+        return { ok: false, reason: 'Blocked: This time slot is already taken by another learner.' };
+      }
+      const slotStart = new Date(slot.startTime);
+      if (slotStart <= new Date()) {
+        return { ok: false, reason: 'Blocked: This time slot is in the past and can no longer be booked.' };
+      }
+
+      // Block 3: Learner does not have enough credits
+      const currentBalance = getMemberBalance(learnerId);
+      if (currentBalance < offer.cost) {
+        return {
+          ok: false,
+          reason: `Blocked: Insufficient credits. This session costs ${offer.cost} cr, but you only have ${currentBalance} cr.`
+        };
+      }
+
+      // Block 4: Learner already has 3 active bookings
+      const activeLearnerSessions = getActiveBookingsForLearner(learnerId);
+      if (activeLearnerSessions.length >= 3) {
+        return {
+          ok: false,
+          reason: 'Blocked: Active booking limit reached (maximum 3 active bookings per learner).'
+        };
+      }
+
+      // Block 5: Overlapping session time check
+      const newStartMs = slotStart.getTime();
+      const newEndMs = newStartMs + offer.duration * 60000;
+      const overlappingSession = activeLearnerSessions.find(existing => {
+        const exStartMs = new Date(existing.startTime).getTime();
+        const exEndMs = exStartMs + existing.duration * 60000;
+        return newStartMs < exEndMs && newEndMs > exStartMs;
+      });
+
+      if (overlappingSession) {
+        return {
+          ok: false,
+          reason: `Blocked: Time overlap with your existing booking "${overlappingSession.skillTitle}" (${overlappingSession.id}).`
+        };
+      }
+
+      // ALL CHECKS PASSED -> EXECUTE ATOMIC BOOKING & LEDGER ENTRY
+      const bookingId = 'SS-' + Math.floor(1000 + Math.random() * 9000);
+      const mentor = getMemberById(offer.mentorId);
+
+      slot.bookedBy = learnerId;
+      slot.sessionId = bookingId;
+
+      appState.sessions.push({
+        id: bookingId,
+        offerId: offer.id,
+        slotId: slot.id,
+        learnerId,
+        mentorId: offer.mentorId,
+        skillTitle: offer.title,
+        startTime: slot.startTime,
+        duration: offer.duration,
+        cost: offer.cost,
+        status: 'Booked',
+        rated: false,
+        ratingValue: null
+      });
+
+      appState.ledger.push({
+        id: 'led-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        memberId: learnerId,
+        type: 'Booking',
+        amount: -offer.cost,
+        sessionId: bookingId,
+        offerTitle: offer.title,
+        note: `Booked session with ${mentor.name}`,
+        timestamp: new Date().toISOString()
+      });
+
+      saveState();
+      return { ok: true, bookingId, cost: offer.cost, offerTitle: offer.title };
+    }
+
+    function openBookingModal(offerId) {
+      activeBookingOfferId = offerId;
+      const offer = getOfferById(offerId);
+      if (!offer) return;
+
+      const mentor = getMemberById(offer.mentorId);
+      document.getElementById('modal-offer-category').textContent = `${offer.category} • ${offer.level}`;
+      document.getElementById('modal-offer-title').textContent = offer.title;
+      document.getElementById('modal-offer-meta').textContent = `Mentor: ${mentor.name} • ${offer.duration} mins • ${offer.cost} credits (Valued ${formatINR(offer.inrPrice || getDefaultInrByLevel(offer.level))})`;
+
+      const feedbackBox = document.getElementById('modal-feedback-box');
+      feedbackBox.classList.add('hidden');
+      feedbackBox.innerHTML = '';
+
+      renderBookingModalSlots();
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderBookingModalSlots() {
+      const offer = getOfferById(activeBookingOfferId);
+      if (!offer) return;
+      const activeId = appState.activeMemberId;
+      document.getElementById('modal-member-balance').textContent = `${getMemberBalance(activeId)} cr`;
+
+      const listEl = document.getElementById('modal-slots-list');
+      const sortedSlots = [...offer.slots].sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+
+      listEl.innerHTML = sortedSlots.map(sl => {
+        const isPast = new Date(sl.startTime) <= new Date();
+        const isTaken = sl.bookedBy !== null;
+        const bookedMember = isTaken ? getMemberById(sl.bookedBy) : null;
+
+        let statusBadge = '';
+        let btnHtml = '';
+
+        if (isTaken) {
+          statusBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Taken${bookedMember ? ` (${bookedMember.name.split(' ')[0]})` : ''}</span>`;
+          btnHtml = `<button onclick="triggerSlotBooking('${sl.id}')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs font-semibold">Unavailable</button>`;
+        } else if (isPast) {
+          statusBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Past Slot</span>`;
+          btnHtml = `<button onclick="triggerSlotBooking('${sl.id}')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs font-semibold">Expired</button>`;
+        } else {
+          statusBadge = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#dcfce7] dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Open</span>`;
+          btnHtml = `<button onclick="triggerSlotBooking('${sl.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">Book (${offer.cost} cr)</button>`;
+        }
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border ${isTaken || isPast ? 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800' : 'bg-[#f0fdf4] dark:bg-slate-800/80 border-emerald-200 dark:border-slate-700'}">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${formatTimeRange(sl.startTime, offer.duration)}</div>
+              <div class="mt-1">${statusBadge}</div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function triggerSlotBooking(slotId) {
+      const result = validateAndBookSlot(activeBookingOfferId, slotId);
+      const feedbackBox = document.getElementById('modal-feedback-box');
+      feedbackBox.classList.remove('hidden');
+
+      if (!result.ok) {
+        feedbackBox.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-semibold bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200';
+        feedbackBox.innerHTML = `✕ ${result.reason}`;
+        showToast(result.reason, 'error');
+      } else {
+        feedbackBox.className = 'p-3.5 rounded-2xl text-xs sm:text-sm font-semibold bg-[#dcfce7] dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+        feedbackBox.innerHTML = `✓ Booking Confirmed! Unique Booking ID: <span class="font-mono font-extrabold underline">${result.bookingId}</span> (−${result.cost} credits deducted).`;
+        showToast(`Booked "${result.offerTitle}" • ID: ${result.bookingId}`, 'success');
+      }
+
+      renderBookingModalSlots();
+      renderAll();
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeBookingOfferId = null;
+    }
+
+    // =========================================================================
+    // MODULE B: CREDIT WALLET & CSV EXPORT
+    // =========================================================================
+    function renderWallet() {
+      const activeId = appState.activeMemberId;
+      const ledgerEntries = getMemberLedger(activeId);
+      const netSum = ledgerEntries.reduce((sum, e) => sum + Number(e.amount), 0);
+      const balance = STARTING_CREDITS + netSum;
+
+      document.getElementById('wallet-balance').textContent = balance;
+      document.getElementById('wallet-ledger-sum').textContent = (netSum >= 0 ? `+${netSum}` : `${netSum}`) + ' cr';
+      document.getElementById('wallet-audit-formula').textContent = `${STARTING_CREDITS} + (${netSum}) = ${balance} cr`;
+      document.getElementById('ledger-count-badge').textContent = `${ledgerEntries.length} ${ledgerEntries.length === 1 ? 'entry' : 'entries'}`;
+
+      const tbody = document.getElementById('ledger-tbody');
+      if (ledgerEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 px-5 text-center text-sm text-slate-500 dark:text-slate-400">
+              No transactions yet. Your starting 10 credits are ready to spend!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const typeBadges = {
+        Booking: 'bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800',
+        Refund: 'bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800',
+        Earning: 'bg-[#dcfce7] text-emerald-800 border border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800'
+      };
+
+      tbody.innerHTML = ledgerEntries.map(entry => {
+        const isPositive = entry.amount > 0;
+        return `
+          <tr class="hover:bg-emerald-50/50 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-3.5 px-5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDateTime(entry.timestamp)}</td>
+            <td class="py-3.5 px-5 whitespace-nowrap">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${typeBadges[entry.type] || ''}">${entry.type}</span>
+            </td>
+            <td class="py-3.5 px-5">
+              <div class="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">${entry.offerTitle}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${entry.note}</div>
+            </td>
+            <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">${entry.sessionId}</td>
+            <td class="py-3.5 px-5 text-right font-mono font-bold text-sm whitespace-nowrap ${isPositive ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              ${isPositive ? `+${entry.amount}` : entry.amount} cr
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportLedgerCSV() {
+      const activeId = appState.activeMemberId;
+      const member = getMemberById(activeId);
+      const entries = getMemberLedger(activeId);
+      const headers = ['Date', 'Member', 'Type', 'SessionID', 'Skill', 'Note', 'Amount'];
+      const rows = entries.map(e => [
+        `"${formatDateTime(e.timestamp)}"`,
+        `"${member.name}"`,
+        `"${e.type}"`,
+        `"${e.sessionId}"`,
+        `"${e.offerTitle.replace(/"/g, '""')}"`,
+        `"${e.note.replace(/"/g, '""')}"`,
+        e.amount
+      ]);
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SkillSwap_Ledger_${member.name.replace(/\s+/g, '_')}_2601040085.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported reconciled ledger CSV file.', 'success');
+    }
+
+    // =========================================================================
+    // MODULE D: MY SESSIONS (2-HOUR CANCELLATION REFUND & ONE-TIME RATING)
+    // =========================================================================
+    function setSessionsViewMode(mode) {
+      sessionsViewMode = mode;
+      const btnList = document.getElementById('btn-sessions-list');
+      const btnCal = document.getElementById('btn-sessions-calendar');
+      if (mode === 'list') {
+        btnList.classList.add('bg-white', 'dark:bg-slate-900', 'text-emerald-950', 'dark:text-white', 'shadow-xs');
+        btnCal.classList.remove('bg-white', 'dark:bg-slate-900', 'text-emerald-950', 'dark:text-white', 'shadow-xs');
+      } else {
+        btnCal.classList.add('bg-white', 'dark:bg-slate-900', 'text-emerald-950', 'dark:text-white', 'shadow-xs');
+        btnList.classList.remove('bg-white', 'dark:bg-slate-900', 'text-emerald-950', 'dark:text-white', 'shadow-xs');
+      }
+      renderMySessions();
+    }
+
+    function cancelLearnerSession(sessionId) {
+      const activeId = appState.activeMemberId;
+      const session = appState.sessions.find(s => s.id === sessionId);
+      if (!session) return;
+
+      if (session.learnerId !== activeId) {
+        showToast('Blocked: You can only cancel your own learner sessions.', 'error');
+        return;
+      }
+      if (session.status !== 'Booked') {
+        showToast(`Blocked: Cannot cancel a session with status "${session.status}".`, 'error');
+        return;
+      }
+
+      // 2-Hour Rule Calculation using real current time
+      const nowMs = Date.now();
+      const startMs = new Date(session.startTime).getTime();
+      const diffHours = (startMs - nowMs) / (3600 * 1000);
+
+      let refundAmount = 0;
+      let policyLabel = '';
+      if (diffHours >= 2) {
+        refundAmount = session.cost;
+        policyLabel = '≥ 2h before start: 100% full refund';
+      } else {
+        refundAmount = Math.floor(session.cost * 0.5);
+        policyLabel = '< 2h before start: 50% refund rounded down';
+      }
+
+      // Update Session Status
+      session.status = 'Cancelled';
+
+      // Free the Time Slot so others can book it again
+      const offer = getOfferById(session.offerId);
+      if (offer) {
+        const slot = offer.slots.find(sl => sl.id === session.slotId);
+        if (slot) {
+          slot.bookedBy = null;
+          slot.sessionId = null;
+        }
+      }
+
+      // Record Refund in Ledger (even if 0, recording ensures complete audit trail)
+      appState.ledger.push({
+        id: 'led-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        memberId: activeId,
+        type: 'Refund',
+        amount: refundAmount,
+        sessionId: session.id,
+        offerTitle: session.skillTitle,
+        note: `Cancelled booking (${policyLabel})`,
+        timestamp: new Date().toISOString()
+      });
+
+      saveState();
+      showToast(`Session ${session.id} cancelled. Refunded ${refundAmount} cr (${policyLabel}). Slot reopened!`, 'info');
+      renderAll();
+    }
+
+    function openRatingModal(sessionId) {
+      const session = appState.sessions.find(s => s.id === sessionId);
+      if (!session) return;
+      if (session.status !== 'Completed') {
+        showToast('Blocked: You can only rate a Completed session.', 'error');
+        return;
+      }
+      if (session.rated) {
+        showToast('Blocked: You have already rated this session.', 'error');
+        return;
+      }
+      activeRatingSessionId = sessionId;
+      selectedStarValue = 5;
+      const mentor = getMemberById(session.mentorId);
+      document.getElementById('rating-modal-desc').textContent = `Rate "${session.skillTitle}" taught by ${mentor.name} (Booking ID: ${session.id})`;
+      selectStarRating(5);
+
+      const modal = document.getElementById('rating-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectStarRating(val) {
+      selectedStarValue = val;
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const star = Number(btn.getAttribute('data-star'));
+        if (star <= val) {
+          btn.classList.add('text-amber-400');
+          btn.classList.remove('text-slate-300', 'dark:text-slate-600');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-slate-300', 'dark:text-slate-600');
+        }
+      });
+    }
+
+    function submitSessionRating() {
+      const session = appState.sessions.find(s => s.id === activeRatingSessionId);
+      if (!session) return;
+      if (session.status !== 'Completed' || session.rated) {
+        showToast('Blocked: Rating cannot be submitted twice.', 'error');
+        closeRatingModal();
+        return;
+      }
+      if (selectedStarValue < 1 || selectedStarValue > 5) {
+        showToast('Please pick a star rating between 1 and 5.', 'error');
+        return;
+      }
+
+      session.rated = true;
+      session.ratingValue = selectedStarValue;
+
+      const offer = getOfferById(session.offerId);
+      if (offer) {
+        offer.ratingSum = (offer.ratingSum || 0) + selectedStarValue;
+        offer.ratingCount = (offer.ratingCount || 0) + 1;
+      }
+
+      saveState();
+      closeRatingModal();
+      showToast(`Thank you! Rated ${selectedStarValue}★ and updated offer's average rating.`, 'success');
+      renderAll();
+    }
+
+    function closeRatingModal() {
+      const modal = document.getElementById('rating-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeRatingSessionId = null;
+    }
+
+    function renderMySessions() {
+      const activeId = appState.activeMemberId;
+      const mySessions = appState.sessions
+        .filter(s => s.learnerId === activeId)
+        .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+
+      const activeCap = mySessions.filter(s => s.status === 'Booked').length;
+      document.getElementById('sessions-active-cap').textContent = activeCap;
+
+      const container = document.getElementById('my-sessions-container');
+      if (mySessions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-10 text-center space-y-3">
+            <div class="text-3xl">📅</div>
+            <h3 class="font-display font-bold text-lg">No learning sessions booked yet</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Browse the Skill Showcase and book a slot using your time credits.</p>
+            <button onclick="switchTab('marketplace')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Explore Skill Showcase</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (sessionsViewMode === 'calendar') {
+        const grouped = {};
+        [...mySessions].sort((a, b) => new Date(a.startTime) - new Date(b.startTime)).forEach(s => {
+          const dayKey = new Date(s.startTime).toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric' });
+          if (!grouped[dayKey]) grouped[dayKey] = [];
+          grouped[dayKey].push(s);
+        });
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${Object.entries(grouped).map(([day, items]) => `
+              <div class="scroll-reveal bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-4 space-y-3">
+                <div class="font-display font-bold text-sm text-emerald-700 dark:text-emerald-400 border-b border-emerald-100 dark:border-slate-800 pb-2">${day}</div>
+                ${items.map(s => {
+                  const mentor = getMemberById(s.mentorId);
+                  return `
+                    <div class="p-3 rounded-xl bg-[#f0fdf4] dark:bg-slate-800/70 border border-emerald-200 dark:border-slate-700 space-y-1">
+                      <div class="flex items-center justify-between text-[11px] font-mono">
+                        <span class="font-bold text-slate-600 dark:text-slate-300">${new Date(s.startTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span class="px-2 py-0.5 rounded-full font-bold ${s.status === 'Booked' ? 'bg-indigo-100 text-indigo-800' : s.status === 'Completed' ? 'bg-[#dcfce7] text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span>
+                      </div>
+                      <div class="font-semibold text-xs text-slate-900 dark:text-white">${s.skillTitle}</div>
+                      <div class="text-[11px] text-slate-500">with ${mentor.name} • ${s.cost} cr</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const statusStyles = {
+        Booked: 'bg-indigo-100 text-indigo-800 border border-indigo-200 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800',
+        Completed: 'bg-[#dcfce7] text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800',
+        Cancelled: 'bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800'
+      };
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          ${mySessions.map(s => {
+            const mentor = getMemberById(s.mentorId);
+            const diffHours = (new Date(s.startTime).getTime() - Date.now()) / (3600 * 1000);
+            const expectedRefund = diffHours >= 2 ? s.cost : Math.floor(s.cost * 0.5);
+
+            let actionArea = '';
+            if (s.status === 'Booked') {
+              actionArea = `
+                <button onclick="cancelLearnerSession('${s.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/70 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold transition-colors">
+                  Cancel Booking (Refund: ${expectedRefund} cr)
+                </button>
+              `;
+            } else if (s.status === 'Completed') {
+              if (!s.rated) {
+                actionArea = `
+                  <button onclick="openRatingModal('${s.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition-colors">
+                    ★ Rate Session (1–5)
+                  </button>
+                `;
+              } else {
+                actionArea = `
+                  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold">
+                    ★ Rated ${s.ratingValue}/5
+                  </span>
+                `;
+              }
+            } else {
+              actionArea = `<span class="text-xs text-slate-400 italic">Cancelled • Slot released</span>`;
+            }
+
+            return `
+              <div class="scroll-reveal bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-slate-800 text-emerald-900 dark:text-slate-200 border border-emerald-200 dark:border-slate-700">${s.id}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusStyles[s.status] || ''}">${s.status}</span>
+                    <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">${s.cost} credits</span>
+                  </div>
+                  <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">${s.skillTitle}</h3>
+                  <div class="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                    <span>Mentor: <strong>${mentor.name}</strong></span>
+                    <span>Schedule: <strong>${formatTimeRange(s.startTime, s.duration)}</strong></span>
+                  </div>
+                </div>
+                <div class="shrink-0">
+                  ${actionArea}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODULE E: MENTOR DESK (CREATE OFFER & COMPLETE STARTED SESSIONS)
+    // =========================================================================
+    function syncSuggestedInrPrice() {
+      const lvl = document.getElementById('offer-level').value;
+      const inrInput = document.getElementById('offer-inr-price');
+      if (inrInput) {
+        inrInput.value = getDefaultInrByLevel(lvl);
+      }
+    }
+
+    function addDraftSlot() {
+      const input = document.getElementById('slot-datetime-input');
+      const errBox = document.getElementById('create-offer-error');
+      errBox.classList.add('hidden');
+
+      if (!input.value) {
+        errBox.textContent = 'Please select a valid date and time before adding a slot.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const chosenDate = new Date(input.value);
+      const now = new Date();
+      const max7Days = new Date(now.getTime() + 7 * 24 * 3600 * 1000);
+
+      if (chosenDate <= now) {
+        errBox.textContent = 'Slot time must be in the future.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (chosenDate > max7Days) {
+        errBox.textContent = 'Slot time must be within the next 7 days.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const iso = chosenDate.toISOString();
+      if (draftNewOfferSlots.includes(iso)) {
+        errBox.textContent = 'That exact time slot is already added.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      draftNewOfferSlots.push(iso);
+      input.value = '';
+      renderDraftSlots();
+    }
+
+    function removeDraftSlot(idx) {
+      draftNewOfferSlots.splice(idx, 1);
+      renderDraftSlots();
+    }
+
+    function renderDraftSlots() {
+      const container = document.getElementById('draft-slots-list');
+      if (draftNewOfferSlots.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400 italic">No slots added yet. Add at least 1 slot.</span>`;
+        return;
+      }
+      container.innerHTML = draftNewOfferSlots.map((iso, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#dcfce7] dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800 text-xs font-semibold">
+          ${formatDateTime(iso)}
+          <button type="button" onclick="removeDraftSlot(${idx})" class="hover:text-rose-600 font-bold ml-1">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function handleCreateOffer(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('create-offer-error');
+      errBox.classList.add('hidden');
+
+      const title = document.getElementById('offer-title').value.trim();
+      const category = document.getElementById('offer-category').value;
+      const level = document.getElementById('offer-level').value;
+      const duration = Number(document.getElementById('offer-duration').value);
+      const cost = Number(document.getElementById('offer-cost').value);
+      const inrPrice = Number(document.getElementById('offer-inr-price').value);
+
+      if (!title || title.length < 4) {
+        errBox.textContent = 'Error: Please enter a descriptive skill title (at least 4 characters).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (![30, 60].includes(duration)) {
+        errBox.textContent = 'Error: Duration must be either 30 or 60 minutes.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!Number.isInteger(cost) || cost < 1 || cost > 5) {
+        errBox.textContent = 'Error: Credit cost must be an integer between 1 and 5 credits.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!Number.isFinite(inrPrice) || inrPrice < 500 || inrPrice >= 100000) {
+        errBox.textContent = 'Error: Skill value must be between ₹500 and ₹99,999 (strictly under ₹1 lakh).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (draftNewOfferSlots.length === 0) {
+        errBox.textContent = 'Rejected: You must add at least one future time slot before publishing.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const newOfferId = 'off-' + Date.now();
+      const newOffer = {
+        id: newOfferId,
+        mentorId: appState.activeMemberId,
+        title,
+        category,
+        level,
+        duration,
+        cost,
+        inrPrice: Math.round(inrPrice),
+        imageUrl: getTopicImageUrl(title, category),
+        ratingSum: 0,
+        ratingCount: 0,
+        slots: draftNewOfferSlots.map((iso, idx) => ({
+          id: `sl-${Date.now()}-${idx}`,
+          startTime: iso,
+          bookedBy: null,
+          sessionId: null
+        }))
+      };
+
+      appState.offers.unshift(newOffer);
+      saveState();
+
+      document.getElementById('offer-title').value = '';
+      document.getElementById('offer-cost').value = '2';
+      syncSuggestedInrPrice();
+      draftNewOfferSlots = [];
+      renderDraftSlots();
+
+      showToast(`Published "${title}" (${formatINR(newOffer.inrPrice)} • ${cost} cr) with ${newOffer.slots.length} open slot(s)!`, 'success');
+      renderAll();
+    }
+
+    function completeMentorSession(sessionId) {
+      const activeId = appState.activeMemberId;
+      const session = appState.sessions.find(s => s.id === sessionId);
+      if (!session) return;
+
+      if (session.mentorId !== activeId) {
+        showToast('Blocked: Only the assigned mentor can complete this session.', 'error');
+        return;
+      }
+      if (session.status === 'Cancelled') {
+        showToast('Blocked: Cannot mark a Cancelled session as Completed.', 'error');
+        return;
+      }
+      if (session.status === 'Completed') {
+        showToast('Session is already marked Completed.', 'info');
+        return;
+      }
+
+      // Enforce rule: Mentor can mark Completed ONLY after its start time
+      const now = new Date();
+      const startTime = new Date(session.startTime);
+      if (now < startTime) {
+        showToast(`Blocked: Cannot complete before session start time (${formatDateTime(session.startTime)}).`, 'error');
+        return;
+      }
+
+      // Mark Completed & Credit Mentor's Wallet
+      session.status = 'Completed';
+      const learner = getMemberById(session.learnerId);
+
+      appState.ledger.push({
+        id: 'led-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        memberId: activeId,
+        type: 'Earning',
+        amount: session.cost,
+        sessionId: session.id,
+        offerTitle: session.skillTitle,
+        note: `Taught session to ${learner ? learner.name : 'Learner'}`,
+        timestamp: new Date().toISOString()
+      });
+
+      saveState();
+      showToast(`Session ${session.id} marked Completed! +${session.cost} credits added to your wallet.`, 'success');
+      renderAll();
+    }
+
+    function renderMentorDesk() {
+      renderDraftSlots();
+      const activeId = appState.activeMemberId;
+
+      // Bookings on mentor's offers, sorted chronologically by start time
+      const incomingBookings = appState.sessions
+        .filter(s => s.mentorId === activeId)
+        .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+
+      document.getElementById('mentor-bookings-count').textContent = `${incomingBookings.length} total`;
+
+      const bookingsEl = document.getElementById('mentor-bookings-list');
+      if (incomingBookings.length === 0) {
+        bookingsEl.innerHTML = `
+          <div class="p-6 rounded-xl bg-emerald-50/60 dark:bg-slate-800/50 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            No learners have booked your skill offers yet.
+          </div>
+        `;
+      } else {
+        bookingsEl.innerHTML = incomingBookings.map(s => {
+          const learner = getMemberById(s.learnerId);
+          const hasStarted = new Date() >= new Date(s.startTime);
+
+          let actionHtml = '';
+          if (s.status === 'Cancelled') {
+            actionHtml = `<span class="text-xs font-semibold text-rose-600 dark:text-rose-400">Cancelled (Cannot complete)</span>`;
+          } else if (s.status === 'Completed') {
+            actionHtml = `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">✓ Completed (+${s.cost} cr earned)</span>`;
+          } else {
+            actionHtml = `
+              <button onclick="completeMentorSession('${s.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${hasStarted ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs' : 'bg-emerald-50 dark:bg-slate-800 text-emerald-800/70 dark:text-slate-400 border border-emerald-200 dark:border-slate-700'}">
+                ${hasStarted ? `Mark Completed (+${s.cost} cr)` : 'Starts Later (Locked)'}
+              </button>
+            `;
+          }
+
+          return `
+            <div class="p-4 rounded-xl border border-emerald-200 dark:border-slate-800 bg-[#f0fdf4]/70 dark:bg-slate-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400">${s.id}</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${s.status === 'Booked' ? 'bg-indigo-100 text-indigo-800' : s.status === 'Completed' ? 'bg-[#dcfce7] text-emerald-800' : 'bg-rose-100 text-rose-800'}">${s.status}</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900 dark:text-white">${s.skillTitle}</div>
+                <div class="text-xs text-slate-600 dark:text-slate-400">
+                  Learner: <strong>${learner ? learner.name : 'Student'}</strong> • ${formatTimeRange(s.startTime, s.duration)}
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${actionHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Mentor's Own Published Offers
+      const ownOffers = appState.offers.filter(o => o.mentorId === activeId);
+      const ownOffersEl = document.getElementById('mentor-own-offers-list');
+      if (ownOffers.length === 0) {
+        ownOffersEl.innerHTML = `<div class="text-xs text-slate-500">You haven't published any offers yet. Use the form on the left to list a skill!</div>`;
+      } else {
+        ownOffersEl.innerHTML = ownOffers.map(o => {
+          const openCount = getOpenSlotsCount(o);
+          const avg = o.ratingCount > 0 ? `${getAverageRating(o).toFixed(1)}★ (${o.ratingCount})` : 'No ratings yet';
+          const fallbackSrc = getSkillFallbackSvg(o.title, o.category);
+          return `
+            <div class="p-3.5 rounded-xl border border-emerald-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${o.imageUrl}" onerror="this.onerror=null;this.src='${fallbackSrc}';" alt="${o.title}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-emerald-200" />
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${o.title}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${o.category} • ${o.level} • ${o.duration}m • ${o.cost} cr • ${formatINR(o.inrPrice || getDefaultInrByLevel(o.level))} • ${avg}</div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-bold px-3 py-1 rounded-full shrink-0 ${openCount > 0 ? 'bg-[#dcfce7] text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-700 border border-rose-200'}">
+                ${openCount}/${o.slots.length} slots open
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Master Render Coordinator
+    function renderAll() {
+      renderHeaderAndStats();
+      if (activeTab === 'marketplace') renderMarketplace();
+      if (activeTab === 'wallet') renderWallet();
+      if (activeTab === 'sessions') renderMySessions();
+      if (activeTab === 'mentor') renderMentorDesk();
+      initSkillScrollReveal();
+    }
+
+    // Top Scroll Progress Bar Handler
+    function updateScrollProgressBar() {
+      const bar = document.getElementById('scroll-progress-bar');
+      if (!bar) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      bar.style.width = pct + '%';
+    }
+
+    // Generate & Download Complete Project .ZIP Archive
+    async function downloadProjectZipArchive() {
+      if (typeof JSZip === 'undefined') {
+        showToast('ZIP library is still loading. Please try again in a second.', 'error');
+        return;
+      }
+      try {
+        const zip = new JSZip();
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const readmeText = [
+          '# SkillSwap — Peer Skill Exchange & Time-Credit Platform',
+          '',
+          '**Enrollment ID:** 2601040085',
+          '**Repository:** https://github.com/Niraj4121/SkillSwap_CT-2',
+          '',
+          '## Included Files',
+          '- `index.html`: Complete self-contained responsive web application with all 5 modules (Skill Showcase Marketplace, Credit Wallet & Ledger, Session Booking with 5 Validation Blocks, My Sessions with 2-Hour Refund Rule, and Mentor Desk), AI Helper, Dark Mode, and LocalStorage persistence.',
+          '',
+          '## How to Run or Deploy',
+          '1. Open `index.html` directly in any modern browser, OR',
+          '2. Upload `index.html` to GitHub (`Niraj4121/SkillSwap_CT-2`), Vercel, or Netlify.'
+        ].join('\n');
+
+        zip.file('index.html', fullHtml);
+        zip.file('README.md', readmeText);
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'SkillSwap_2601040085.zip';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded SkillSwap_2601040085.zip!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not generate ZIP archive.', 'error');
+      }
+    }
+
+    // Initialize on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      appState = loadState();
+      switchTab('marketplace');
+      window.addEventListener('scroll', updateScrollProgressBar, { passive: true });
+      updateScrollProgressBar();
+    });
+  </script>
+</body>
+</html>
